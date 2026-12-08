@@ -1,0 +1,67 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Read the GitHub Pages address (turn on Settings > Pages > Source > GitHub Actions if this fails)
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - name: Test the game rules
+        run: node --test tests/*.test.mjs
+      - name: Build
+        run: node scripts/build.mjs
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Check files, manifest, icons and offline support
+        run: node scripts/check.mjs
+      - name: HTML validation (report only)
+        continue-on-error: true
+        run: npx --yes html-validate@11.27.0 "dist/**/*.html"
+      - name: Lighthouse mobile report (report only)
+        continue-on-error: true
+        run: |
+          npx --yes @lhci/cli@0.16.1 collect --staticDistDir=./dist --url=http://localhost/index.html --numberOfRuns=1
+          npx --yes @lhci/cli@0.16.1 upload --target=filesystem --outputDir=./lighthouse-report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

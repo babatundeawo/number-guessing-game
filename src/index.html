@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Closing In: a number guessing game</title>
+  <meta name="description" content="Guess the secret number before your tries run out. Every answer squeezes the range. Free play, a daily number, works offline.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f1e8">
+  <script src="js/theme.js"></script>
+  <link rel="canonical" href="__SITE_URL__/">
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Closing In">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Closing In: a number guessing game">
+  <meta property="og:description" content="Every guess squeezes the range. Can you find the number in time?">
+  <meta property="og:url" content="__SITE_URL__/">
+  <meta property="og:image" content="__SITE_URL__/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Closing In, a number guessing game">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Closing In","url":"__SITE_URL__/","description":"A number guessing game where every answer squeezes the range.","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the game</a>
+
+  <header class="top">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6H5v20h5M22 6h5v20h-5"/><circle cx="16" cy="16" r="4"/></svg>
+      <span>Closing In</span>
+    </a>
+    <nav aria-label="Game menu">
+      <button class="icon" type="button" data-open="help" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></svg></button>
+      <button class="icon" type="button" data-open="stats" aria-label="Your statistics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg></button>
+      <button class="icon" type="button" data-open="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Closing In: guess the secret number</h1>
+    <noscript><p class="noscript">This game needs JavaScript. Please turn it on in your browser, then reload the page.</p></noscript>
+
+    <div class="game">
+      <div class="choose">
+        <div class="segmented" role="group" aria-label="Game type">
+          <button type="button" data-mode="free" aria-pressed="true">Free play</button>
+          <button type="button" data-mode="daily" aria-pressed="false">Daily number</button>
+        </div>
+        <div class="levels" role="group" aria-label="Difficulty" id="levels">
+          <button type="button" data-level="easy" aria-pressed="false">Easy<small>1–50</small></button>
+          <button type="button" data-level="classic" aria-pressed="true">Classic<small>1–100</small></button>
+          <button type="button" data-level="hard" aria-pressed="false">Hard<small>1–500</small></button>
+          <button type="button" data-level="expert" aria-pressed="false">Expert<small>1–1000</small></button>
+        </div>
+        <p class="daily-note" id="daily-note" hidden></p>
+      </div>
+
+      <section class="stage" aria-label="Where the number can be">
+        <p class="eyebrow" id="stage-label">The number is between</p>
+        <p class="bounds" id="bounds"><span id="low">1</span><i aria-hidden="true"></i><span id="high">100</span></p>
+        <div class="track" aria-hidden="true">
+          <div class="band" id="band"></div>
+          <div class="marks" id="marks"></div>
+        </div>
+        <p class="scale" aria-hidden="true"><span>1</span><span id="scale-max">100</span></p>
+        <div class="tries">
+          <ol id="pips" aria-hidden="true"></ol>
+          <p id="tries-text">7 tries left</p>
+        </div>
+      </section>
+
+      <p class="message" id="message" role="status" aria-live="polite">Pick a number to begin.</p>
+
+      <div class="play">
+        <form class="pad" id="form" novalidate>
+          <label class="sr-only" for="guess">Your guess</label>
+          <input id="guess" name="guess" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="?" enterkeyhint="go">
+          <div class="keys" id="keys">
+            <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+            <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+            <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+            <button type="button" data-key="back" aria-label="Delete last digit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9l6 6M18 9l-6 6"/></svg></button>
+            <button type="button" data-key="0">0</button>
+            <button type="submit" class="primary">Guess</button>
+          </div>
+          <button type="button" class="link" id="give-up" hidden>Give up this round</button>
+        </form>
+
+        <section class="result" id="result" hidden aria-labelledby="result-title">
+          <h2 id="result-title" tabindex="-1">Round over</h2>
+          <p class="secret" id="secret"></p>
+          <p id="result-detail"></p>
+          <div class="actions">
+            <button type="button" class="button primary" id="again">Play again</button>
+            <button type="button" class="button" id="share">Share result</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="history" aria-labelledby="history-title">
+        <h2 id="history-title">Your guesses</h2>
+        <p id="history-empty">Nothing yet. Halfway is a smart place to start.</p>
+        <ol id="history"></ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>Free to play. No account, no ads, no tracking. Your scores stay on this device.</p>
+    <p><a href="__REPO_URL__" rel="noopener noreferrer">Source code</a></p>
+  </footer>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="help-title">How to play</h2><button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <ol class="steps">
+        <li>A secret number is chosen.</li>
+        <li>Type a guess and press <b>Guess</b>.</li>
+        <li>You learn whether it was too high or too low, and how close you are, from Cold to Burning.</li>
+        <li>The range squeezes. Find the number before your tries run out.</li>
+      </ol>
+      <p><b>Tip:</b> guess the middle of what is left. Each answer then removes half, and every level can be won this way.</p>
+      <p>A guess outside the range is not counted. The daily number is the same for everyone on the same date, with one round per day.</p>
+      <p class="keys-help">Keyboard: type digits, <kbd>Enter</kbd> to guess, <kbd>N</kbd> for a new round after one ends.</p>
+    </div>
+  </dialog>
+
+  <dialog id="stats" aria-labelledby="stats-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="stats-title">Your statistics</h2><button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <dl class="totals">
+        <div><dt>Played</dt><dd id="s-played">0</dd></div>
+        <div><dt>Won</dt><dd id="s-rate">0%</dd></div>
+        <div><dt>Win streak</dt><dd id="s-streak">0</dd></div>
+        <div><dt>Best streak</dt><dd id="s-best-streak">0</dd></div>
+        <div><dt>Daily streak</dt><dd id="s-daily">0</dd></div>
+      </dl>
+      <h3>Fewest guesses to win</h3>
+      <dl class="records" id="records"></dl>
+      <button type="button" class="link" id="reset">Reset statistics</button>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="settings-title">Settings</h2><button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <fieldset class="theme">
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" value="system"><span>System</span></label>
+        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </fieldset>
+      <label class="switch"><span>Sound</span><input type="checkbox" id="sound" role="switch"></label>
+      <label class="switch"><span>Vibration</span><input type="checkbox" id="haptics" role="switch"></label>
+      <button type="button" class="button" id="install" hidden>Install the app</button>
+    </div>
+  </dialog>
+
+  <dialog id="ios" aria-labelledby="ios-title">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="ios-title">Add to Home Screen</h2><button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <ol class="ios-steps">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg><span>In Safari, tap <b>Share</b>. You may need to tap the <b>•••</b> button first.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Tap <b>Add</b>. Open Closing In from your Home Screen.</span></li>
+      </ol>
+    </div>
+  </dialog>
+
+  <div class="toasts">
+    <section class="toast" id="install-toast" hidden aria-label="Install the app">
+      <p>Play offline. Add Closing In to your phone.</p>
+      <button type="button" class="button primary" id="install-yes">Install</button>
+      <button type="button" class="button" id="install-no">Not now</button>
+    </section>
+    <section class="toast" id="update-toast" hidden aria-label="Update available">
+      <p>A new version is ready.</p>
+      <button type="button" class="button primary" id="update">Refresh</button>
+    </section>
+    <p class="toast note" id="note" hidden role="status"></p>
+  </div>
+</body>
+</html>

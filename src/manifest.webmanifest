@@ -1,0 +1,26 @@
+{
+  "name": "Closing In: a number guessing game",
+  "short_name": "Closing In",
+  "description": "Guess the secret number before your tries run out. Every answer squeezes the range.",
+  "id": "__BASE_PATH__",
+  "start_url": "__BASE_PATH__",
+  "scope": "__BASE_PATH__",
+  "display": "standalone",
+  "background_color": "#11122a",
+  "theme_color": "#11122a",
+  "lang": "en",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Daily number", "url": "__BASE_PATH__?mode=daily", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Free play", "url": "__BASE_PATH__?mode=free", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "assets/screenshot-narrow.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "A round in progress on a phone" },
+    { "src": "assets/screenshot-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "A round in progress on a computer" }
+  ]
+}
